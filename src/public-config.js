@@ -1,9 +1,8 @@
-/* Configuration publique du portail anti-perte.
- * Renseigner ces deux valeurs avec l'URL du projet Supabase et sa clé anon/publishable.
- * La clé anon/publishable est publique par conception : la sécurité repose sur RLS
- * et sur les seules coordonnées que le propriétaire a explicitement autorisées.
+/* Configuration publique du portail anti-perte et de la synchronisation.
+ * La clé publishable est publique par conception ; la sécurité repose sur RLS.
+ * Ne jamais placer ici une clé service_role.
  */
 window.CAVERNE_PUBLIC_CONFIG = {
-  supabaseUrl: '',
-  supabaseAnonKey: ''
+  supabaseUrl: 'https://pwvjybylbobqibvtpkiw.supabase.co',
+  supabaseAnonKey: 'sb_publishable_6INjsaGoi_HZXzORK6_xFw_r0MsQx6A'
 };
