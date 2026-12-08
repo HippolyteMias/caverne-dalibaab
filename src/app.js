@@ -701,7 +701,10 @@ async function runOcrAndSearch(){
 // ---------- cloud synchronization (Supabase REST, optional) ----------
 const SYNC_KEY='caverne_alibaab_supabase_config', SESSION_KEY='caverne_alibaab_supabase_session';
 function getSyncConfig(){let c={};try{c=JSON.parse(localStorage.getItem(SYNC_KEY)||'{}');}catch(e){}
-  const pc=window.CAVERNE_PUBLIC_CONFIG||{};if((!c.url||!c.key)&&pc.supabaseUrl&&pc.supabaseAnonKey)c={url:pc.supabaseUrl,key:pc.supabaseAnonKey}; // pré-remplissage : il ne reste qu'à se connecter
+  const pc=window.CAVERNE_PUBLIC_CONFIG||{};
+  // Si le projet local est celui publié par l'application, la clé publique publiée fait autorité.
+  // Cela corrige automatiquement les anciennes clés erronées enregistrées dans localStorage.
+  if(pc.supabaseUrl&&pc.supabaseAnonKey&&(!c.url||c.url.replace(/\\/$/,'')===pc.supabaseUrl.replace(/\\/$/,'')))c={url:pc.supabaseUrl,key:pc.supabaseAnonKey};
   return c;}
 function getSyncSession(){try{return JSON.parse(localStorage.getItem(SESSION_KEY)||'null');}catch(e){return null;}}
 async function ensureSyncSession(cfg){let session=getSyncSession();if(!session?.access_token)return null;const expiry=Number(session.expires_at||0);if(expiry&&expiry>Date.now()/1000+90)return session;if(!session.refresh_token)return session;const r=await fetch(cfg.url.replace(/\/$/,'')+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:cfg.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:session.refresh_token})});if(!r.ok)return session;session=await r.json();localStorage.setItem(SESSION_KEY,JSON.stringify(session));return session;}
